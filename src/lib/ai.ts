@@ -8,8 +8,8 @@ export interface AiChange { path:string; value:string|number|unknown[]; }
 export interface AiProposal { summary:string; changes:AiChange[]; data:ThinkData; }
 export const AI_BASE='https://ccproxy.yukework.com';
 export const AI_SETTINGS_KEY='think-studio-ai-v1';
-export function aiEndpoint(hostname:string):string {
-  return ['127.0.0.1','localhost','[::1]'].includes(hostname)?'/api/ai/chat/completions':`${AI_BASE}/v1/chat/completions`;
+export function aiEndpoint():string {
+  return `${AI_BASE}/v1/chat/completions`;
 }
 export function readAiSettings():AiSettings {
   try { const saved=JSON.parse(localStorage.getItem(AI_SETTINGS_KEY)||'{}');return {apiKey:typeof saved.apiKey==='string'?saved.apiKey:'',model:typeof saved.model==='string'?saved.model:'gpt-6-sol'}; }
@@ -54,8 +54,8 @@ export function buildAiMessages(data:ThinkData,selection:AiSelection,problem:str
 export async function requestAi(data:ThinkData,selection:AiSelection,problem:string,settings:AiSettings,signal:AbortSignal):Promise<AiProposal> {
   const requestSignal=AbortSignal.any([signal,AbortSignal.timeout(180_000)]);
   let response:Response;
-  try {response=await fetch(aiEndpoint(location.hostname),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${settings.apiKey}`},body:JSON.stringify({model:settings.model,messages:buildAiMessages(data,selection,problem),stream:false,max_completion_tokens:16000}),signal:requestSignal});}
-  catch(error){if(signal.aborted)throw error;if(requestSignal.aborted)throw new Error('AI 请求超过 3 分钟，请检查连接后重试。');throw new Error(aiEndpoint(location.hostname).startsWith('https:')?'浏览器无法连接 AI 接口。请检查网络；接口服务方需允许本站跨域访问（CORS），包括 OPTIONS、Authorization 和 Content-Type。':'无法连接本地 AI 服务，请确认启动窗口仍在运行。');}
+  try {response=await fetch(aiEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${settings.apiKey}`},body:JSON.stringify({model:settings.model,messages:buildAiMessages(data,selection,problem),stream:false,max_completion_tokens:16000}),signal:requestSignal});}
+  catch(error){if(signal.aborted)throw error;if(requestSignal.aborted)throw new Error('AI 请求超过 3 分钟，请检查连接后重试。');throw new Error('浏览器无法连接 AI 接口。请检查网络；接口服务方需允许本站跨域访问（CORS），包括 OPTIONS、Authorization 和 Content-Type。');}
   if(!response.ok){const labels:Record<number,string>={401:'密钥无效或已过期',403:'无权使用该服务或模型',429:'请求过于频繁或额度不足',552:'模型上游服务暂时不可用',502:'连接 AI 服务失败',504:'AI 请求超时'};throw new Error(labels[response.status]||`AI 请求失败（${response.status}）`);}
   const body=await response.json();
   const message=body.choices?.[0]?.message?.content;

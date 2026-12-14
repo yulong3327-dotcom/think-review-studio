@@ -8,7 +8,7 @@ Think JSON 批量审核网站。JSON 与完整可视化直接对应，支持在�
 
 在线版可批量导入、编辑、审核、导出；数据保存在当前浏览器的 IndexedDB。
 
-线上版已接入 AI 直连 `https://ccproxy.yukework.com/v1/chat/completions`，可配置密钥与模型。接口必须允许来自 `https://yulong3327-dotcom.github.io` 的 CORS 请求，并对 OPTIONS 预检返回允许 POST、Authorization、Content-Type 的响应。截至实测，当前接口 OPTIONS 返回 404，POST 未包含 Access-Control-Allow-Origin，浏览器会拦截直连。服务方开放 CORS 后无需改网站即可使用。本地版仍通过同源代理正常调用。[接口侧配置说明](docs/AI接口跨域配置.md)。
+在线版与本地版均直连 `https://ccproxy.yukework.com/v1/chat/completions`，可配置密钥与模型。接口必须允许来自站点 Origin 的 CORS 请求，并对 OPTIONS 预检返回允许 POST、Authorization、Content-Type 的响应。若 OPTIONS 返回 404，或 POST 未包含 `Access-Control-Allow-Origin`，浏览器会拦截请求；需在 AI 服务网关配置 CORS 后才能使用。
 
 Windows 安装 Node.js 24 或更新版本后，下载仓库 ZIP、解压，双击 **启动审核网站.cmd**。保持命令窗口打开，访问 http://127.0.0.1:5173 。也可执行：
 
@@ -24,7 +24,7 @@ npm run dev
 3. 在「告诉 AI 问题」中描述要求，点击「生成修改建议」。可取消请求。
 4. 检查字段修改前后对比，点击「应用到 JSON」。同步更新预览，支持撤销。生成期间若 JSON 已改变，需要重新生成，避免覆盖后续编辑。
 
-密钥仅保存在当前浏览器的本地设置中，可清除；不内置在源码、构建文件或 GitHub 仓库。调用 AI 会发送当前完整 JSON、问题描述及选中区域至配置的服务，数据无需先上传至本网站。代理只允许本机同源访问，目标服务固定，不支持转发任意网址。AI 仅可修改既有讲解字段与绘图代码，通过 JSON 结构、函数引用及 JavaScript 语法校验后才能应用，扩展字段原样保留。
+密钥仅保存在当前浏览器的本地设置中，可清除；不内置在源码、构建文件或 GitHub 仓库。调用 AI 会发送当前完整 JSON、问题描述及选中区域至配置的服务，数据无需先上传至本网站。目标服务固定。AI 仅可修改既有讲解字段与绘图代码，通过 JSON 结构、函数引用及 JavaScript 语法校验后才能应用，扩展字段原样保留。
 
 ## 审核与导出
 
@@ -57,4 +57,4 @@ npm run test
 npm run build
 ```
 
-推送 `main` 后，GitHub Actions 自动测试、构建并发布 GitHub Pages。仓库 Settings → Pages 的 Source 设为 GitHub Actions。生产构建不包含本地代理或密钥。
+推送 `main` 后，GitHub Actions 自动测试、构建并发布 GitHub Pages。仓库 Settings → Pages 的 Source 设为 GitHub Actions。生产构建不包含密钥。
