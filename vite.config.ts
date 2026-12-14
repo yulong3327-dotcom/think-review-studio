@@ -1,10 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { localAiProxy } from './scripts/ai-proxy';
 
 export default defineConfig({
   base: './',
-  plugins: [react(),localAiProxy()],
+  plugins: [react()],
   build: { rollupOptions: { output: { manualChunks(id) {
     if(id.includes('/katex/'))return 'math';
     if(id.includes('/react-dom/')||id.includes('/react/'))return 'react';
